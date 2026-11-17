@@ -2,7 +2,9 @@
 #define GALUAFIELD_H
 
 #include <vector>
+#include <set>
 
+using Vi = std::vector<int>;
 using VVi = std::vector<std::vector<int>>;
 
 class GaluaField
@@ -16,6 +18,10 @@ private:
 
     VVi matrixMulti_;
 
+    Vi irreducePoly_;
+
+    Vi basePoly_;
+
 public:
     GaluaField(int n);
     ~GaluaField() = default;
@@ -28,6 +34,10 @@ public:
 
     VVi& getMatrixMulti();
 
+    Vi& getIrreducePoly();
+
+    Vi& getBasePoly();
+
     int addition(int a, int b);
 
     int multiplication(int a, int b);
@@ -37,6 +47,9 @@ public:
     int division(int a, int b);
 
     int inverseElement(int a);
+
+    int primitiveElem();
+
 
 
 };

@@ -3,6 +3,8 @@
 #include <vector>
 #include <iomanip>
 #include <algorithm>
+#include <string>
+#include <bit>
 #include "galuafield.h"
 
 using namespace std;
@@ -23,7 +25,8 @@ void print_matrix(VVi matrix, string row_prefix = " ") {
     cout << '\n';
 }
 Vi getGeneratingPolynomial(GaluaField& gf, int n, int k) {
-    const int ALPHA = 2;
+    const int ALPHA = gf.primitiveElem();
+    cout << "ALPHA = " << ALPHA << '\n';
     Vi genPoly = { 1 };
     for (int j = 0; j < n - k; ++j) {
         int c = gf.pow(ALPHA, j);
@@ -32,9 +35,8 @@ Vi getGeneratingPolynomial(GaluaField& gf, int n, int k) {
             next[i + 1] = gf.addition(genPoly[i], next[i + 1]);
             next[i] = gf.addition(gf.multiplication(genPoly[i], c), next[i]);
         }
-        genPoly = move(next);
+        genPoly = std::move(next);
     }
-    reverse(genPoly.begin(), genPoly.end());
     return genPoly;
 }
 Vi makeCode(GaluaField& gf, Vi mx, Vi gx){
@@ -61,7 +63,7 @@ VVi getCheckMatrix(GaluaField& gf, int n, int k) {
     VVi h(r, Vi(n, 0));
     for (int i = 0; i < r; ++i)
         for (int j = 0; j < n; ++j) {
-            int e = (i * j) % (q - 1);
+            int e = (i * (n - j - 1)) % (q - 1);
             h[i][j] = gf.pow(ALPHA, e);
         }
     return h;
@@ -82,15 +84,15 @@ VVi matrixMulti(GaluaField& gf, VVi a, VVi b){
 }
 
 void checkSyndoroms(VVi& s){
-    int sum = 0;
     for(int i = 0 ; i < s.size(); ++i){
-        sum += s[i][0];
+        if(s[i][0] != 0){
+            cout << "Ошибки есть\n";
+            return;
+
+        }
     }
-    if(sum == 0){
-        cout << "Ошибок нет!!!\n";
-    }else{
-        cout << "Ошибки есть\n";
-    }
+    cout << "Ошибок нет!!!\n";
+    return;
 
 }
 
@@ -247,7 +249,7 @@ Vi chienSearch(GaluaField& gf, const Vi& lambda, int n) {
     // Перебираем все возможные позиции (от 0 до n-1)
     for (int i = 0; i < n; ++i) {
         // Вычисляем alpha^(-i)
-        int x_inv = gf.pow(2, (gf.getSizeGaluaField() - 1 - i) % (gf.getSizeGaluaField() - 1)); // 15 - это размер поля минус 1
+        int x_inv = gf.pow(2, (gf.getSizeGaluaField() - 1 - i) % (gf.getSizeGaluaField() - 1));
 
         int val = 0;
         // Считаем значение lambda(x_inv) по схеме Горнера
@@ -271,26 +273,154 @@ Vi getPolySyndroms(VVi& s){
     return sx;
 }
 
+void formatPrintPoly(string namePoly, Vi& poly){
+    cout << namePoly <<" = ";
+    for(auto& el : poly){
+        cout << el << " ";
+    }
+    cout << '\n';
+}
+
+void formatPrintCode(const Vi& code){
+    cout << "[";
+    for(int i = 0; i < code.size(); ++i){
+        cout << code[i];
+        if(i != code.size() - 1){
+            cout << ", ";
+        }
+    }
+    cout << "]\n";
+}
+
+Vi coder(int& gf_size, int& n, int& k, Vi& m){
+    GaluaField gf(gf_size);
+    Vi generatingPoly = getGeneratingPolynomial(gf, n, k);
+    formatPrintPoly("g(x)", generatingPoly);
+    Vi codeRS = makeCode(gf, m, generatingPoly);
+    formatPrintPoly("c(x)", codeRS);
+    formatPrintCode(codeRS);
+
+    return codeRS;
+}
+
+Vi correctError(GaluaField& gf, Vi& c, Vi& v, Vi& p, int& n){
+    Vi correct_word = c;
+    for (size_t i = 0; i < p.size(); ++i) {
+        int pos = p[i];
+        int mag = v[i];
+        correct_word[pos] = gf.addition(correct_word[pos], mag);
+        cout << "Исправлена ошибка в позиции " << pos << " на величину " << mag << endl;
+    }
+    return correct_word;
+}
+
+// Вычисление умножителя Мастровито
+VVi calcMastrovito(GaluaField& gf, int& alpha){
+    int sizeGf = bit_width(static_cast<unsigned int>(gf.getSizeGaluaField())) - 1;
+    VVi matrixMastrovito(sizeGf, Vi(sizeGf, 0));
+    Vi basePoly = gf.getBasePoly();
+    formatPrintCode(basePoly);
+    for(int i = 0; i < sizeGf; ++i){
+        for(int j = 0; j < sizeGf; ++j){
+            int result = gf.multiplication(alpha, basePoly[j]);
+            for(int i = 0; i < sizeGf; ++i){
+                // Берем (m - 1 - i)-й бит, чтобы старший бит был сверху
+                matrixMastrovito[i][j] = (result >> (sizeGf - 1 - i)) & 1;
+            }
+        }
+    }
+    print_matrix(matrixMastrovito);
+
+    return matrixMastrovito;
+}
+
+// Вычисления бинаризованной проверочной матрицы
+VVi binaryCheckMatrix(GaluaField& gf, VVi& h){
+    int sizeGf = bit_width(static_cast<unsigned int>(gf.getSizeGaluaField())) - 1;
+    VVi binaryMatrix(sizeGf * h.size(),Vi(sizeGf * h[0].size(),0));
+    print_matrix(binaryMatrix);
+    for(int i = 0; i < h.size(); ++i){
+        for(int j = 0; j < h[i].size(); ++j){
+            VVi matrixMastrovito = calcMastrovito(gf,h[i][j]);
+            for(int k = sizeGf * i; k < sizeGf * i + sizeGf; ++k){
+                for(int m = sizeGf * j; m < sizeGf * j + sizeGf; ++m){
+                    binaryMatrix[k][m] = matrixMastrovito[k - sizeGf * i][m - sizeGf * j];
+                }
+            }
+        }
+    }
+
+    return binaryMatrix;
+}
+
+Vi decoder(int& gf_size, int& n, int& k, Vi& c){
+    // декодер без исправления ошибок
+    // Получение проверочной матрицы
+    GaluaField gf(gf_size);
+    VVi h = getCheckMatrix(gf, n, k);
+    VVi cxT = vectorToMatrix(c);
+    reverse(cxT.begin(), cxT.end());
+    VVi syndroms = matrixMulti(gf, h, cxT);
+    checkSyndoroms(syndroms);
+    Vi sx = getPolySyndroms(syndroms);
+    formatPrintPoly("s(x)", sx);
+
+    auto [lambda, omega] = algorithmEuclid(gf, sx, (n-k) / 2);
+    Vi positions = chienSearch(gf, lambda, n);
+    //formatPrintPoly("Полином позиций ошибок", positions);
+    Vi velic = forney(gf, omega, lambda, positions);
+
+    Vi correct_code = correctError(gf, c, velic, positions, n);
+    cout << "Код = ";
+    formatPrintCode(correct_code);
+
+    auto [message, ostatok] = polyDiv(gf, correct_code, getGeneratingPolynomial(gf, n, k));
+    cout << "Сообщение = ";
+    formatPrintCode(message);
+    print_matrix(binaryCheckMatrix(gf, h));
+    return message;
+}
+
 int main()
 {
     ifstream in;
     in.open("input.txt");
-    int n = 0, k = 0;
-    Vi message;
+    int n = 0, k = 0, gf_size = 3, choose = 1;
+    Vi message, code;
     if(in.is_open()){
-        in >> n >> k;
-        for(int i = 0; i < n-k+1; ++i){
-            int a = 0;
-            in >> a;
-            message.push_back(a);
+        in >> choose;
+        in >> gf_size >> n >> k;
+        if(choose == 1){
+            for(int i = 0; i < k; ++i){
+                int a = 0;
+                in >> a;
+                message.push_back(a);
+            }
+        }
+        else if(choose == 2){
+            for(int i = 0; i < n; ++i){
+                int a = 0;
+                in >> a;
+                code.push_back(a);
+            }
         }
     }else{
-        cout << "файл закрыт!!!\n";
+        cout << "файл не найден!!!\n";
+    }
+    in.close();
+
+    if(choose == 1){
+        Vi code_ans = coder(gf_size,n,k,message);
+
+    }
+    else if(choose == 2){
+        Vi message_ans = decoder(gf_size, n, k, code);
+    }
+    else{
+        cout << "Ошибка - такой команды нету.";
     }
 
 
-
-    in.close();
     ofstream out;
     out.open("output.txt");
     if (out.is_open()){
@@ -303,62 +433,6 @@ int main()
     }
     out.close();
 
-    // кодер
-    message = {2, 2, 3};
-    n = 7, k = 3;
-    GaluaField gf(3);
-    Vi gx = getGeneratingPolynomial(gf, n, k);
-    Vi cx = makeCode(gf, message, gx);
-    cout << "g(x) = ";
-    for(auto& el : gx){
-        cout << el << " ";
-    }
-    cout << "\nc(x) = ";
-    for(auto& el : cx){
-        cout << el << " ";
-    }
-    // делаем ошибки на позициях 2 и 3
-    cx[1] = 3;
-    cx[2] = 2;
-    cout << '\n';
-
-    // декодер без исправления ошибок
-    // Получение проверочной матрицы
-    VVi h = getCheckMatrix(gf, n, k);
-
-    print_matrix(h);
-    Vi orig_cx = cx;
-    reverse(cx.begin(), cx.end());
-    VVi cxT = vectorToMatrix(cx);
-    VVi syndoroms = matrixMulti(gf, h, cxT);
-    for(auto& el: cxT){
-        for(auto& el1: el){
-            cout << el1;
-        }
-        cout << '\n';
-    }
-    print_matrix(syndoroms);
-    checkSyndoroms(syndoroms);
-    Vi sx = getPolySyndroms(syndoroms);
-    auto [lambda, omega] = algorithmEuclid(gf, sx, 2);
-    Vi positions = chienSearch(gf, lambda, n);
-    Vi velic = forney(gf, omega, lambda, positions);
-    Vi corrected_word = orig_cx;
-    for (size_t i = 0; i < positions.size(); ++i) {
-        int pos = n - 1 - positions[i];
-        int mag = velic[i];
-        corrected_word[pos] = gf.addition(corrected_word[pos], mag);
-        cout << "Исправлена ошибка в позиции " << pos << " на величину " << mag << endl;
-    }
-
-    for(auto& el : corrected_word){
-        cout << el << " ";
-    }
-    cout << '\n';
-
     return 0;
 }
 
-// понять что сделала гпт и запистаь в тетрадь по шагам
-// Рефакторинг и вывод в файл
-// Проверка на 5 примерах

@@ -48,6 +48,18 @@ GaluaField::GaluaField(int m){
             acc = gfMul(acc, i, m, modLow, mask);   // acc *= i
         }
     }
+
+    // 5. Неприводимый полином
+    //for(int i = 0; i <) - реализовать поиск неприводимого полинома
+
+    // 6. Базовый полином
+    basePoly_ = Vi(m, 0);
+    for(int i = 0; i < m; ++i){
+        basePoly_[i] = matrixPow_[2][i];
+    }
+
+
+
 }
 
 int GaluaField::getSizeGaluaField(){
@@ -84,6 +96,27 @@ int GaluaField::division(int a, int b){
 
 int GaluaField::inverseElement(int a){
     return this->matrixPow_[a][this->sizeGaluaField_ - 2];
+}
+
+int GaluaField::primitiveElem(){
+    for(auto& vect: this->matrixPow_){
+        std::set<int> degrees;
+        for(int& elVect: vect){
+            degrees.insert(elVect);
+        }
+        if(degrees.size() == vect.size() - 1){
+            return vect[1];
+        }
+    }
+    return -1;
+}
+
+Vi& GaluaField::getIrreducePoly(){
+    return this->irreducePoly_;
+}
+
+Vi& GaluaField::getBasePoly(){
+    return this->basePoly_;
 }
 
 
