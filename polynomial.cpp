@@ -1,21 +1,31 @@
 #include "polynomial.h"
 
+unsigned int Polynomial::calcPolyDegree(){
+    Vi poly = this->poly_;
+    for (int i = poly.size() - 1; i >= 0; --i) {
+        if (poly[i] != 0)
+            return this->polyDegree_ = i;
+    }
+    return this->polyDegree_ = -1;
+}
+
 Polynomial::Polynomial(const Vi& a){
     this->poly_ = a;
-    this->polyDegree_ = Polynomial::calcPolyDegree(this->poly_);
+    this->polyDegree_ = Polynomial::calcPolyDegree();
 }
 
-Vi Polynomial::getPoly(){
-    this->poly_;
+Vi& Polynomial::getPoly(){
+    return this->poly_;
 }
 
-int Polynomial::getPolyDegree(){
-    this->polyDegree_;
+unsigned int& Polynomial::getPolyDegree(){
+    this->calcPolyDegree();
+    return this->polyDegree_;
 }
 
 // Деление многочленов A на B
 std::pair<Polynomial, Polynomial> Polynomial::polyDiv(GaluaField& gf, Polynomial& b) {
-    Polynomial r = this->poly;
+    Polynomial r = this->poly_;
     int deg_a = this->getPolyDegree();
     int deg_b = b.getPolyDegree();
     int q_size = std::max(0, deg_a - deg_b + 1);
@@ -38,8 +48,9 @@ std::pair<Polynomial, Polynomial> Polynomial::polyDiv(GaluaField& gf, Polynomial
 }
 
 // Умножение многочленов
-Vi polyMul(GaluaField& gf, const Vi& a, const Vi& b) {
-    if (a.empty() || b.empty()) return {};
+Polynomial Polynomial::polyMul(GaluaField& gf, Polynomial& poly) {
+    const Vi& a = this->poly_;
+    const Vi& b = poly.poly_;
     Vi res(a.size() + b.size() - 1, 0);
     for (size_t i = 0; i < a.size(); ++i) {
         if (a[i] == 0) continue;
@@ -51,8 +62,10 @@ Vi polyMul(GaluaField& gf, const Vi& a, const Vi& b) {
 }
 
 // Вычитание (XOR) многочленов
-Vi polySub(const Vi& a, const Vi& b) {
-    Vi res(max(a.size(), b.size()), 0);
+Polynomial Polynomial::polySub(Polynomial& poly) {
+    const Vi& a = this->poly_;
+    const Vi& b = poly.poly_;
+    Vi res(std::max(a.size(), b.size()), 0);
     for (size_t i = 0; i < res.size(); ++i) {
         int va = (i < a.size()) ? a[i] : 0;
         int vb = (i < b.size()) ? b[i] : 0;
@@ -60,5 +73,5 @@ Vi polySub(const Vi& a, const Vi& b) {
     }
     // Удаляем незначащие старшие нули
     while (res.size() > 1 && res.back() == 0) res.pop_back();
-    return res;
+    return Polynomial(res);
 }

@@ -1,7 +1,13 @@
 #include "codereedsolomon.h"
-
+`
 CodeReedSolomon::CodeReedSolomon(GaluaField& gf, int& n, int& k, Vi& message){
+    Vi generatingPoly = getGeneratingPolynomial(gf, n, k);
+    formatPrintPoly("g(x)", generatingPoly);
+    Vi codeRS = makeCode(gf, m, generatingPoly);
+    formatPrintPoly("c(x)", codeRS);
+    formatPrintCode(codeRS);
 
+    return codeRS;
 }
 
 Vi& CodeReedSolomon::createGenPoly(GaluaField& gf, int& n, int& k){

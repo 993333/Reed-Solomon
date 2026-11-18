@@ -24,6 +24,37 @@ void print_matrix(VVi matrix, string row_prefix = " ") {
     }
     cout << '\n';
 }
+
+void formatPrintPoly(string namePoly, Vi& poly){
+    cout << namePoly <<" = ";
+    for(auto& el : poly){
+        cout << el << " ";
+    }
+    cout << '\n';
+}
+
+void formatPrintCode(const Vi& code){
+    cout << "[";
+    for(int i = 0; i < code.size(); ++i){
+        cout << code[i];
+        if(i != code.size() - 1){
+            cout << ", ";
+        }
+    }
+    cout << "]\n";
+}
+
+VVi vectorToMatrix(const Vi& v) {
+    VVi m;
+    m.reserve(v.size());
+    for (int x : v) m.push_back({x});
+    return m;
+}
+
+
+
+
+
 Vi getGeneratingPolynomial(GaluaField& gf, int n, int k) {
     const int ALPHA = gf.primitiveElem();
     cout << "ALPHA = " << ALPHA << '\n';
@@ -49,12 +80,7 @@ Vi makeCode(GaluaField& gf, Vi mx, Vi gx){
     return cx;
 }
 
-VVi vectorToMatrix(const Vi& v) {
-    VVi m;
-    m.reserve(v.size());
-    for (int x : v) m.push_back({x});
-    return m;
-}
+
 VVi getCheckMatrix(GaluaField& gf, int n, int k) {
     const int ALPHA = 2;
     const int q = gf.getSizeGaluaField();
@@ -96,12 +122,7 @@ void checkSyndoroms(VVi& s){
 
 }
 
-int polyDeg(const Vi& p) {
-    for (int i = p.size() - 1; i >= 0; --i) {
-        if (p[i] != 0) return i;
-    }
-    return -1; // нулевой многочлен
-}
+
 
 // Деление многочленов A на B
 pair<Vi, Vi> polyDiv(GaluaField& gf, const Vi& a, const Vi& b) {
@@ -128,7 +149,7 @@ pair<Vi, Vi> polyDiv(GaluaField& gf, const Vi& a, const Vi& b) {
     }
     return {q, r};
 }
-
+/*
 // Умножение многочленов
 Vi polyMul(GaluaField& gf, const Vi& a, const Vi& b) {
     if (a.empty() || b.empty()) return {};
@@ -142,6 +163,13 @@ Vi polyMul(GaluaField& gf, const Vi& a, const Vi& b) {
     return res;
 }
 
+int polyDeg(const Vi& p) {
+    for (int i = p.size() - 1; i >= 0; --i) {
+        if (p[i] != 0) return i;
+    }
+    return -1; // нулевой многочлен
+}
+
 // Вычитание (XOR) многочленов
 Vi polySub(const Vi& a, const Vi& b) {
     Vi res(max(a.size(), b.size()), 0);
@@ -153,7 +181,7 @@ Vi polySub(const Vi& a, const Vi& b) {
     // Удаляем незначащие старшие нули
     while (res.size() > 1 && res.back() == 0) res.pop_back();
     return res;
-}
+}*/
 
 // Основной алгоритм Евклида
 pair<Vi, Vi> algorithmEuclid(GaluaField& gf, const Vi& s, int t) {
@@ -273,24 +301,6 @@ Vi getPolySyndroms(VVi& s){
     return sx;
 }
 
-void formatPrintPoly(string namePoly, Vi& poly){
-    cout << namePoly <<" = ";
-    for(auto& el : poly){
-        cout << el << " ";
-    }
-    cout << '\n';
-}
-
-void formatPrintCode(const Vi& code){
-    cout << "[";
-    for(int i = 0; i < code.size(); ++i){
-        cout << code[i];
-        if(i != code.size() - 1){
-            cout << ", ";
-        }
-    }
-    cout << "]\n";
-}
 
 Vi coder(int& gf_size, int& n, int& k, Vi& m){
     GaluaField gf(gf_size);
@@ -419,7 +429,6 @@ int main()
     else{
         cout << "Ошибка - такой команды нету.";
     }
-
 
     ofstream out;
     out.open("output.txt");

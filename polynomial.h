@@ -2,6 +2,7 @@
 #define POLYNOMIAL_H
 
 #include <vector>
+#include <algorithm>
 #include "galuafield.h"
 
 
@@ -15,21 +16,20 @@ private:
     Vi poly_;
     unsigned int polyDegree_;
 
-    unsigned int calcPolyDegree(Polynomial p);
-
 public:
     Polynomial(const Vi& a);
 
     Vi& getPoly();
 
-    unsigned int getPolyDegree();
+    unsigned int calcPolyDegree();
 
+    unsigned int& getPolyDegree();
 
     std::pair<Polynomial, Polynomial> polyDiv(GaluaField& gf, Polynomial& b);
 
     Polynomial polyMul(GaluaField& gf, Polynomial& b);
 
-    Polynomial polySub(Polynomial& b);
+    Polynomial polySub(Polynomial& poly);
 
 
 

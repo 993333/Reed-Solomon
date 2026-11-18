@@ -3,6 +3,7 @@
 
 #include<vector>
 #include"galuafield.h"
+#include"polynomial.h"
 
 using Vi = std::vector<int>;
 using VVi = std::vector<std::vector<int>>;
@@ -26,6 +27,8 @@ public:
     CodeReedSolomon(GaluaField& gf, int& n, int& k, Vi& message);
 
     Vi& createGenPoly();
+
+    VVi& createCheckMatrix();
 
     Vi& coder();
 
