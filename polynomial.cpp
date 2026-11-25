@@ -18,6 +18,14 @@ Vi& Polynomial::getPoly(){
     return this->poly_;
 }
 
+unsigned int& Polynomial::size(){
+    return (this->poly_).size();
+}
+
+int Polynomial::operator[](int& index){
+    return this->poly_[index];
+}
+
 unsigned int& Polynomial::getPolyDegree(){
     this->calcPolyDegree();
     return this->polyDegree_;
@@ -32,7 +40,7 @@ std::pair<Polynomial, Polynomial> Polynomial::polyDiv(GaluaField& gf, Polynomial
     Vi q(q_size, 0);
 
     while (r.getPolyDegree() >= deg_b && r.getPolyDegree() >= 0) {
-        int deg_r = polyDeg(r);
+        int deg_r = this->polyDegree_;
         int sh = deg_r - deg_b;
 
         // Делим старшие коэффициенты
@@ -48,9 +56,9 @@ std::pair<Polynomial, Polynomial> Polynomial::polyDiv(GaluaField& gf, Polynomial
 }
 
 // Умножение многочленов
-Polynomial Polynomial::polyMul(GaluaField& gf, Polynomial& poly) {
+Polynomial Polynomial::polyMul(GaluaField& gf, Polynomial& b) {
     const Vi& a = this->poly_;
-    const Vi& b = poly.poly_;
+    const Vi& b = b.poly_;`
     Vi res(a.size() + b.size() - 1, 0);
     for (size_t i = 0; i < a.size(); ++i) {
         if (a[i] == 0) continue;

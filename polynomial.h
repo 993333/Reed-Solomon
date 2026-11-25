@@ -31,6 +31,9 @@ public:
 
     Polynomial polySub(Polynomial& poly);
 
+    unsigned int& size();
+
+    int operator[](int& index);
 
 
 
