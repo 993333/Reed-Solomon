@@ -8,10 +8,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(RS main.cpp
     input.txt
     output.txt
-    galuafield.h galuafield.cpp
-    polynomial.h polynomial.cpp
+    headers/galuafield.h sources/galuafield.cpp
+    headers/polynomial.h sources/polynomial.cpp
     build/Desktop-Debug/Readme
-    codereedsolomon.h codereedsolomon.cpp)
+    headers/codereedsolomon.h sources/codereedsolomon.cpp)
 
 include(GNUInstallDirs)
 install(TARGETS RS

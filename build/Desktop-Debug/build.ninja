@@ -56,26 +56,26 @@ build CMakeFiles/RS.dir/main.cpp.o: CXX_COMPILER__RS_unscanned_Debug /home/sam/C
   OBJECT_DIR = CMakeFiles/RS.dir
   OBJECT_FILE_DIR = CMakeFiles/RS.dir
 
-build CMakeFiles/RS.dir/galuafield.cpp.o: CXX_COMPILER__RS_unscanned_Debug /home/sam/C++Projects/RS/galuafield.cpp || cmake_object_order_depends_target_RS
+build CMakeFiles/RS.dir/sources/galuafield.cpp.o: CXX_COMPILER__RS_unscanned_Debug /home/sam/C++Projects/RS/sources/galuafield.cpp || cmake_object_order_depends_target_RS
   CONFIG = Debug
-  DEP_FILE = CMakeFiles/RS.dir/galuafield.cpp.o.d
+  DEP_FILE = CMakeFiles/RS.dir/sources/galuafield.cpp.o.d
   FLAGS = -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always
   OBJECT_DIR = CMakeFiles/RS.dir
-  OBJECT_FILE_DIR = CMakeFiles/RS.dir
+  OBJECT_FILE_DIR = CMakeFiles/RS.dir/sources
 
-build CMakeFiles/RS.dir/polynomial.cpp.o: CXX_COMPILER__RS_unscanned_Debug /home/sam/C++Projects/RS/polynomial.cpp || cmake_object_order_depends_target_RS
+build CMakeFiles/RS.dir/sources/polynomial.cpp.o: CXX_COMPILER__RS_unscanned_Debug /home/sam/C++Projects/RS/sources/polynomial.cpp || cmake_object_order_depends_target_RS
   CONFIG = Debug
-  DEP_FILE = CMakeFiles/RS.dir/polynomial.cpp.o.d
+  DEP_FILE = CMakeFiles/RS.dir/sources/polynomial.cpp.o.d
   FLAGS = -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always
   OBJECT_DIR = CMakeFiles/RS.dir
-  OBJECT_FILE_DIR = CMakeFiles/RS.dir
+  OBJECT_FILE_DIR = CMakeFiles/RS.dir/sources
 
-build CMakeFiles/RS.dir/codereedsolomon.cpp.o: CXX_COMPILER__RS_unscanned_Debug /home/sam/C++Projects/RS/codereedsolomon.cpp || cmake_object_order_depends_target_RS
+build CMakeFiles/RS.dir/sources/codereedsolomon.cpp.o: CXX_COMPILER__RS_unscanned_Debug /home/sam/C++Projects/RS/sources/codereedsolomon.cpp || cmake_object_order_depends_target_RS
   CONFIG = Debug
-  DEP_FILE = CMakeFiles/RS.dir/codereedsolomon.cpp.o.d
+  DEP_FILE = CMakeFiles/RS.dir/sources/codereedsolomon.cpp.o.d
   FLAGS = -DQT_QML_DEBUG -g -std=gnu++20 -fdiagnostics-color=always
   OBJECT_DIR = CMakeFiles/RS.dir
-  OBJECT_FILE_DIR = CMakeFiles/RS.dir
+  OBJECT_FILE_DIR = CMakeFiles/RS.dir/sources
 
 
 # =============================================================================
@@ -85,7 +85,7 @@ build CMakeFiles/RS.dir/codereedsolomon.cpp.o: CXX_COMPILER__RS_unscanned_Debug 
 #############################################
 # Link the executable RS
 
-build RS: CXX_EXECUTABLE_LINKER__RS_Debug CMakeFiles/RS.dir/main.cpp.o CMakeFiles/RS.dir/galuafield.cpp.o CMakeFiles/RS.dir/polynomial.cpp.o CMakeFiles/RS.dir/codereedsolomon.cpp.o
+build RS: CXX_EXECUTABLE_LINKER__RS_Debug CMakeFiles/RS.dir/main.cpp.o CMakeFiles/RS.dir/sources/galuafield.cpp.o CMakeFiles/RS.dir/sources/polynomial.cpp.o CMakeFiles/RS.dir/sources/codereedsolomon.cpp.o
   CONFIG = Debug
   DEP_FILE = CMakeFiles/RS.dir/link.d
   FLAGS = -DQT_QML_DEBUG -g

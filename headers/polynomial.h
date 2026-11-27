@@ -1,0 +1,42 @@
+#ifndef POLYNOMIAL_H
+#define POLYNOMIAL_H
+
+#include <vector>
+#include <algorithm>
+#include "galuafield.h"
+
+
+using Vi = std::vector<int>;
+using VVi = std::vector<Vi>;
+
+
+class Polynomial
+{
+private:
+    Vi poly_;
+
+public:
+    Polynomial() = default;
+
+    Polynomial(const Vi& a);
+
+    const Vi& getPoly() const {return poly_;}
+
+    int getPolyDegree() const;
+
+    void trim();
+
+    static Polynomial add(const GaluaField& gf, const Polynomial& a, const Polynomial& b);
+
+    static Polynomial sub(const GaluaField& gf, const Polynomial& a, const Polynomial& b);
+
+    static Polynomial mul(const GaluaField& gf, const Polynomial& a, const Polynomial& b);
+
+    static std::pair<Polynomial, Polynomial> div(const GaluaField& gf, const Polynomial& a, const Polynomial& b);
+
+    static std::pair<Polynomial, Polynomial> extendedEuclid(GaluaField& gf, const Polynomial& s, int t);
+
+
+};
+
+#endif // POLYNOMIAL_H

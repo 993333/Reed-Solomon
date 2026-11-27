@@ -5,7 +5,8 @@
 #include <algorithm>
 #include <string>
 #include <bit>
-#include "galuafield.h"
+#include "headers/galuafield.h"
+#include "headers/codereedsolomon.h"
 
 using namespace std;
 
@@ -52,9 +53,66 @@ VVi vectorToMatrix(const Vi& v) {
 }
 
 
+int main()
+{
+    ifstream in;
+    in.open("input.txt");
+    int n = 0, k = 0, gf_size = 3, choose = 1;
+    Vi message, code;
+    if(in.is_open()){
+        in >> choose;
+        in >> gf_size >> n >> k;
+        if(choose == 1){
+            for(int i = 0; i < k; ++i){
+                int a = 0;
+                in >> a;
+                message.push_back(a);
+            }
+        }
+        else if(choose == 2){
+            for(int i = 0; i < n; ++i){
+                int a = 0;
+                in >> a;
+                code.push_back(a);
+            }
+        }
+    }else{
+        cout << "файл не найден!!!\n";
+    }
+    in.close();
+
+    if(choose == 1){
+        GaluaField gf(gf_size);
+        CodeReedSolomon codeRS(gf, n, k, message);
+        Vi code_ans = codeRS.getCode();
+        formatPrintCode(code_ans);
+
+    }
+    else if(choose == 2){
+        //Vi message_ans = decoder(gf_size, n, k, code);
+    }
+    else{
+        cout << "Ошибка - такой команды нету.";
+    }
+
+    ofstream out;
+    out.open("output.txt");
+    if (out.is_open()){
+        out << "Hello World!" << std::endl;
+        for(int el : message){
+            out << el << " ";
+        }
+    }else{
+        cout << "файл закрыт\n";
+    }
+    out.close();
+
+    return 0;
+}
 
 
 
+/*
 Vi getGeneratingPolynomial(GaluaField& gf, int n, int k) {
     const int ALPHA = gf.primitiveElem();
     cout << "ALPHA = " << ALPHA << '\n';
@@ -70,6 +128,7 @@ Vi getGeneratingPolynomial(GaluaField& gf, int n, int k) {
     }
     return genPoly;
 }
+
 Vi makeCode(GaluaField& gf, Vi mx, Vi gx){
     Vi cx = Vi(mx.size() + gx.size() - 1, 0);
     for(int i = 0; i <= mx.size()-1; ++i){
@@ -149,7 +208,7 @@ pair<Vi, Vi> polyDiv(GaluaField& gf, const Vi& a, const Vi& b) {
     }
     return {q, r};
 }
-/*
+
 // Умножение многочленов
 Vi polyMul(GaluaField& gf, const Vi& a, const Vi& b) {
     if (a.empty() || b.empty()) return {};
@@ -181,7 +240,7 @@ Vi polySub(const Vi& a, const Vi& b) {
     // Удаляем незначащие старшие нули
     while (res.size() > 1 && res.back() == 0) res.pop_back();
     return res;
-}*/
+}
 
 // Основной алгоритм Евклида
 pair<Vi, Vi> algorithmEuclid(GaluaField& gf, const Vi& s, int t) {
@@ -390,58 +449,4 @@ Vi decoder(int& gf_size, int& n, int& k, Vi& c){
     print_matrix(binaryCheckMatrix(gf, h));
     return message;
 }
-
-int main()
-{
-    ifstream in;
-    in.open("input.txt");
-    int n = 0, k = 0, gf_size = 3, choose = 1;
-    Vi message, code;
-    if(in.is_open()){
-        in >> choose;
-        in >> gf_size >> n >> k;
-        if(choose == 1){
-            for(int i = 0; i < k; ++i){
-                int a = 0;
-                in >> a;
-                message.push_back(a);
-            }
-        }
-        else if(choose == 2){
-            for(int i = 0; i < n; ++i){
-                int a = 0;
-                in >> a;
-                code.push_back(a);
-            }
-        }
-    }else{
-        cout << "файл не найден!!!\n";
-    }
-    in.close();
-
-    if(choose == 1){
-        Vi code_ans = coder(gf_size,n,k,message);
-
-    }
-    else if(choose == 2){
-        Vi message_ans = decoder(gf_size, n, k, code);
-    }
-    else{
-        cout << "Ошибка - такой команды нету.";
-    }
-
-    ofstream out;
-    out.open("output.txt");
-    if (out.is_open()){
-        out << "Hello World!" << std::endl;
-        for(int el : message){
-            out << el << " ";
-        }
-    }else{
-        cout << "файл закрыт\n";
-    }
-    out.close();
-
-    return 0;
-}
-
+*/

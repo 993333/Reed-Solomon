@@ -17,22 +17,22 @@ private:
 
     Vi code_ = {};
 
-    GaluaField galuaField_;
+    GaluaField galuaField_ = GaluaField(3);
 
     int n_ = 0;
 
     int k_ = 0;
 
+    void createGenPoly();
+
+    void createCheckMatrix();
+
+    void coder();
+
+    void decoder();
+
 public:
     CodeReedSolomon(GaluaField& gf, int& n, int& k, Vi& message);
-
-    Vi& createGenPoly();
-
-    VVi& createCheckMatrix();
-
-    Vi& coder();
-
-    Vi& decoder();
 
     Vi& getMessage();
 

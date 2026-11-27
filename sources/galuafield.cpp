@@ -1,4 +1,4 @@
-#include "galuafield.h"
+#include "../headers/galuafield.h"
 #include "vector"
 
 static int gfMul(int a, int b, int m, int modLow, int mask) {
@@ -62,7 +62,7 @@ GaluaField::GaluaField(int m){
 
 }
 
-int GaluaField::getSizeGaluaField(){
+int GaluaField::getSizeGaluaField() const{
     return this->sizeGaluaField_;
 }
 
@@ -78,30 +78,30 @@ VVi& GaluaField::getMatrixMulti(){
     return this->matrixMulti_;
 }
 
-int GaluaField::addition(int a, int b){
+int GaluaField::addition(int a, int b) const{
     return this->matrixAdd_[a][b];
 }
 
-int GaluaField::multiplication(int a, int b){
+int GaluaField::multiplication(int a, int b) const{
     return this->matrixMulti_[a][b];
 }
 
-int GaluaField::pow(int a, int n){
+int GaluaField::pow(int a, int n) const{
     return this->matrixPow_[a][n];
 }
 
-int GaluaField::division(int a, int b){
+int GaluaField::division(int a, int b) const{
     return multiplication(a,inverseElement(b));
 }
 
-int GaluaField::inverseElement(int a){
+int GaluaField::inverseElement(int a) const{
     return this->matrixPow_[a][this->sizeGaluaField_ - 2];
 }
 
-int GaluaField::primitiveElem(){
+int GaluaField::primitiveElem()  const{
     for(auto& vect: this->matrixPow_){
         std::set<int> degrees;
-        for(int& elVect: vect){
+        for(const int& elVect: vect){
             degrees.insert(elVect);
         }
         if(degrees.size() == vect.size() - 1){
@@ -111,11 +111,11 @@ int GaluaField::primitiveElem(){
     return -1;
 }
 
-Vi& GaluaField::getIrreducePoly(){
+const Vi& GaluaField::getIrreducePoly() const{
     return this->irreducePoly_;
 }
 
-Vi& GaluaField::getBasePoly(){
+const Vi& GaluaField::getBasePoly() const{
     return this->basePoly_;
 }
 

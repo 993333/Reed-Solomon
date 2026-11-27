@@ -26,7 +26,7 @@ public:
     GaluaField(int n);
     ~GaluaField() = default;
 
-    int getSizeGaluaField();
+    int getSizeGaluaField() const;
 
     VVi& getMatrixPow();
 
@@ -34,21 +34,21 @@ public:
 
     VVi& getMatrixMulti();
 
-    Vi& getIrreducePoly();
+    const Vi& getIrreducePoly() const;
 
-    Vi& getBasePoly();
+    const Vi& getBasePoly() const;
 
-    int addition(int a, int b);
+    int addition(int a, int b) const;
 
-    int multiplication(int a, int b);
+    int multiplication(int a, int b) const;
 
-    int pow(int a, int n);
+    int pow(int a, int n)  const;
 
-    int division(int a, int b);
+    int division(int a, int b) const;
 
-    int inverseElement(int a);
+    int inverseElement(int a) const;
 
-    int primitiveElem();
+    int primitiveElem() const;
 
 
 
