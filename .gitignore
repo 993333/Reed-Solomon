@@ -1,2 +1,40 @@
+# Файлы и папки, создаваемые CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+_deps/
+
+# Файлы, создаваемые генераторами сборки (Make, Ninja)
+Makefile
+*.make
+build.ninja
+.ninja_deps
+.ninja_log
+
+# Папки сборки (на случай, если они называются по-разному)
 build/
-CMake?
+build-*/
+cmake-build-*/
+
+# Файлы IDE (если они генерируются CMake или вашей средой)
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+.vscode/
+.idea/
+*.xcodeproj/
+
+# Скомпилированные объектные файлы и библиотеки (на всякий случай)
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe

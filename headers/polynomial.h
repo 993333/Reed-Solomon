@@ -3,6 +3,8 @@
 
 #include <vector>
 #include <algorithm>
+#include <string>
+#include <fstream>
 #include "galuafield.h"
 
 
@@ -36,6 +38,7 @@ public:
 
     static std::pair<Polynomial, Polynomial> extendedEuclid(GaluaField& gf, const Polynomial& s, int t);
 
+    static void formatPrintPoly(std::ofstream& out, std::string namePoly, Polynomial poly);
 
 };
 

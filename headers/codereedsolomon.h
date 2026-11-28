@@ -1,9 +1,10 @@
 #ifndef CODEREEDSOLOMON_H
 #define CODEREEDSOLOMON_H
 
-#include<vector>
-#include"galuafield.h"
-#include"polynomial.h"
+#include <vector>
+#include <bit>
+#include "galuafield.h"
+#include "polynomial.h"
 
 using Vi = std::vector<int>;
 using VVi = std::vector<std::vector<int>>;
@@ -11,11 +12,6 @@ using VVi = std::vector<std::vector<int>>;
 class CodeReedSolomon
 {
 private:
-    Vi message_ = {};
-
-    Vi genPoly_ = {};
-
-    Vi code_ = {};
 
     GaluaField galuaField_ = GaluaField(3);
 
@@ -23,26 +19,28 @@ private:
 
     int k_ = 0;
 
-    void createGenPoly();
-
-    void createCheckMatrix();
-
-    void coder();
-
-    void decoder();
-
 public:
-    CodeReedSolomon(GaluaField& gf, int& n, int& k, Vi& message);
+    CodeReedSolomon(GaluaField& gf, int& n, int& k);
 
-    Vi& getMessage();
+    Polynomial getGenPoly();
+    Polynomial encodingCode(const Vi& message);
+    VVi getCheckMatrix();
+    Vi getSyndroms(const VVi& checkMatrix, const Vi& code);
+    Vi getBinaryCode(const Vi& code);
+    Vi decodeCode(const Vi& code);
 
-    Vi& getGenPoly();
+    VVi calcMastrovito(int alpha);
+    VVi getBinaryCheckMatrix(const VVi& h);
 
-    Vi& getCode();
+    Polynomial chienSearch(const Polynomial& lambda) const;
+    Polynomial forney(const Polynomial& lambda, const Polynomial& omega, const Polynomial& positionsErrors) const;
+    Polynomial correctErrors(const Polynomial& code, const Polynomial& magnitudeErrors, const Polynomial& positionsErrors) const;
 
     int& getN();
 
     int& getK();
+
+    GaluaField& getGf();
 
 };
 

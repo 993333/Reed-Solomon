@@ -25,25 +25,37 @@ void print_matrix(VVi matrix, string row_prefix = " ") {
     }
     cout << '\n';
 }
-
-void formatPrintPoly(string namePoly, Vi& poly){
-    cout << namePoly <<" = ";
-    for(auto& el : poly){
-        cout << el << " ";
+/*
+void formatPrintPoly(ofstream& out,string namePoly, Polynomial poly){
+    out << namePoly <<" = ";
+    for(auto& el : poly.getPoly()){
+        out << el << " ";
     }
-    cout << '\n';
+    out << '\n';
+}*/
+
+void formatPrintMatrix(ofstream& out, string namePoly, VVi matrix, string row_prefix = " ") {
+    out << namePoly <<" =\n";
+    for (int i = 0; i < matrix.size(); i++) {
+        for (int j = 0; j < matrix[i].size(); j++) {
+            out << row_prefix << setw(3) << matrix[i][j] << ' ';
+        }
+        out << '\n';
+    }
+    out << '\n';
 }
 
-void formatPrintCode(const Vi& code){
-    cout << "[";
+/*
+void formatPrintCode(ofstream& out, const Vi& code){
+    out << "[";
     for(int i = 0; i < code.size(); ++i){
-        cout << code[i];
+        out << code[i];
         if(i != code.size() - 1){
-            cout << ", ";
+            out << ", ";
         }
     }
-    cout << "]\n";
-}
+    out << "]\n";
+}*/
 
 VVi vectorToMatrix(const Vi& v) {
     VVi m;
@@ -62,11 +74,12 @@ int main()
     if(in.is_open()){
         in >> choose;
         in >> gf_size >> n >> k;
+        message = Vi(k, 0);
         if(choose == 1){
             for(int i = 0; i < k; ++i){
                 int a = 0;
                 in >> a;
-                message.push_back(a);
+                message[i]= a;
             }
         }
         else if(choose == 2){
@@ -83,29 +96,45 @@ int main()
 
     if(choose == 1){
         GaluaField gf(gf_size);
-        CodeReedSolomon codeRS(gf, n, k, message);
-        Vi code_ans = codeRS.getCode();
-        formatPrintCode(code_ans);
-
+        CodeReedSolomon codeRS(gf, n, k);
+        ofstream out;
+        out.open("output.txt");
+        if (out.is_open()){
+            Polynomial::formatPrintPoly(out, "Порождающий полином g(x)",codeRS.getGenPoly());
+            Polynomial::formatPrintPoly(out, "Полином сообщения m(x)",message);
+            Polynomial::formatPrintPoly(out, "Код Рида-Соломона c(x)",codeRS.encodingCode(message));
+        }
+        out.close();
     }
     else if(choose == 2){
-        //Vi message_ans = decoder(gf_size, n, k, code);
+        GaluaField gf(gf_size);
+        CodeReedSolomon codeRS(gf, n, k);
+        Polynomial message = codeRS.decodeCode(code);
+        VVi binaryCheckMatrix = codeRS.getBinaryCheckMatrix(codeRS.getCheckMatrix());
+        ofstream out;
+        out.open("output.txt");
+        if (out.is_open()){
+            Polynomial::formatPrintPoly(out, "Код Рида-Соломона c(x)", code);
+            formatPrintMatrix(out, "Бинаризованная проверочная матрица  h`(x)",codeRS.getBinaryCheckMatrix(codeRS.getCheckMatrix()));
+            Polynomial binarySyndroms = codeRS.getSyndroms(binaryCheckMatrix, codeRS.getBinaryCode(code));
+            Polynomial::formatPrintPoly(out, "Бинарный полином синдромов s`(x)", binarySyndroms);
+            Polynomial::formatPrintPoly(out, "Порождающий полином g(x)",codeRS.getGenPoly());
+            auto [lambda, omega] = Polynomial::extendedEuclid(gf, Polynomial(binarySyndroms), (n-k)/2);
+            Polynomial positionsErrors = codeRS.chienSearch(lambda);
+            Polynomial::formatPrintPoly(out, "Полином позиций ошибок posErr(x)", positionsErrors);
+            Polynomial magnitudeErrors = codeRS.forney(lambda, omega, positionsErrors);
+            Polynomial::formatPrintPoly(out, "Полином величин ошибок magErr(x)", magnitudeErrors);
+            Polynomial::formatPrintPoly(out, "Полином сообщения m(x)", message);
+        }
+        out.close();
+
+
     }
     else{
         cout << "Ошибка - такой команды нету.";
     }
 
-    ofstream out;
-    out.open("output.txt");
-    if (out.is_open()){
-        out << "Hello World!" << std::endl;
-        for(int el : message){
-            out << el << " ";
-        }
-    }else{
-        cout << "файл закрыт\n";
-    }
-    out.close();
+
 
     return 0;
 }

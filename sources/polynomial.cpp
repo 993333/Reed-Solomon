@@ -2,7 +2,7 @@
 
 Polynomial::Polynomial(const Vi &a){
     poly_ = a;
-    Polynomial::trim();
+    //Polynomial::trim();
 }
 
 int Polynomial::getPolyDegree() const{
@@ -54,26 +54,29 @@ Polynomial Polynomial::mul(const GaluaField& gf, const Polynomial& a, const Poly
 std::pair<Polynomial, Polynomial> Polynomial::div(const GaluaField& gf, const Polynomial& a, const Polynomial& b){
     const Vi& polyA = a.getPoly();
     const Vi& polyB = b.getPoly();
-    Vi polyR = polyA; // Остаток
+
     int degreeA = a.getPolyDegree();
     int degreeB = b.getPolyDegree();
     int sizeQ = std::max(0, degreeA - degreeB + 1);
     Vi polyQ(sizeQ, 0); // Частное
+    Vi polyR = polyA; // Остаток
+    int degreeR = degreeA;
+    while(Polynomial(polyR).getPolyDegree() >= degreeB && Polynomial(polyR).getPolyDegree() >= 0){
 
-    while(Polynomial(polyR).getPolyDegree() >= degreeB && Polynomial(polyR).getPolyDegree() > 0){
-        int degreeR = Polynomial(polyR).getPolyDegree();
         int shift = degreeR - degreeB;
-        int coef = gf.division(polyR[degreeA], polyB[degreeB]);
+        int coef = gf.division(polyR[degreeR], polyB[degreeB]);
         polyQ[shift] = coef;
         for(int i = 0; i <= degreeB; ++i){
             polyR[shift + i] = gf.addition(polyR[shift + i], gf.multiplication(coef, polyB[i]));
         }
         while(degreeR >= 0 && polyR[degreeR] == 0) degreeR--;
+
+
     }
     return {Polynomial(polyQ), Polynomial(polyR)};
 }
 
-std::pair<Polynomial, Polynomial> extendedEuclid(GaluaField& gf, const Polynomial& s, int t){
+std::pair<Polynomial, Polynomial> Polynomial::extendedEuclid(GaluaField& gf, const Polynomial& s, int t){
     const Vi& polyS = s.getPoly();
     int n = polyS.size();
     Vi rPrev(n + 1, 0);
@@ -103,5 +106,13 @@ std::pair<Polynomial, Polynomial> extendedEuclid(GaluaField& gf, const Polynomia
         for (auto& el : omega)  el = gf.multiplication(el, coef);
     }
     return {Polynomial(lambda), Polynomial(omega)};
+}
+
+void Polynomial::formatPrintPoly(std::ofstream& out, std::string namePoly, Polynomial poly){
+    out << namePoly <<" = ";
+    for(const int& el : poly.getPoly()){
+        out << el << " ";
+    }
+    out << '\n';
 }
 
