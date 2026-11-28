@@ -1,7 +1,7 @@
 # Файлы и папки, создаваемые CMake
 CMakeCache.txt
 CMakeLists.txt*
-CMakeLists.txt.user
+CMakeLists.txt
 CMakeFiles/
 CMakeScripts/
 cmake_install.cmake
