@@ -120,10 +120,10 @@ int main()
             Polynomial::formatPrintPoly(out, "Бинарный полином синдромов s`(x)", binarySyndroms);
             Polynomial::formatPrintPoly(out, "Порождающий полином g(x)",codeRS.getGenPoly());
             auto [lambda, omega] = Polynomial::extendedEuclid(gf, Polynomial(binarySyndroms), (n-k)/2);
-            Polynomial positionsErrors = codeRS.chienSearch(lambda);
-            Polynomial::formatPrintPoly(out, "Полином позиций ошибок posErr(x)", positionsErrors);
-            Polynomial magnitudeErrors = codeRS.forney(lambda, omega, positionsErrors);
-            Polynomial::formatPrintPoly(out, "Полином величин ошибок magErr(x)", magnitudeErrors);
+            //Polynomial positionsErrors = codeRS.chienSearch(lambda);
+            //Polynomial::formatPrintPoly(out, "Полином позиций ошибок posErr(x)", positionsErrors);
+            //Polynomial magnitudeErrors = codeRS.forney(lambda, omega, positionsErrors);
+            //Polynomial::formatPrintPoly(out, "Полином величин ошибок magErr(x)", magnitudeErrors);
             Polynomial::formatPrintPoly(out, "Полином сообщения m(x)", message);
         }
         out.close();

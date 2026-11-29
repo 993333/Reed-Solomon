@@ -117,11 +117,27 @@ bool checkSyndroms(const Vi& vectorSyndroms){
     return false;
 }
 
+Vi bitsToInts(const Vi& bits, int m){
+    Vi vectorInts;
+    int numInts = bits.size() / m;
+    for(size_t i = 0; i < numInts; ++i){
+        int var = 0;
+        for(int j = 0; j < m; ++j){
+            var = (var << 1) | bits[i * m + j];
+        }
+        vectorInts.push_back(var);
+    }
+    return vectorInts;
+}
+
+
 Vi CodeReedSolomon::decodeCode(const Vi& code){
     VVi checkMatrix = this->getCheckMatrix();
     VVi checkBinaryMatrix = this->getBinaryCheckMatrix(checkMatrix);
     Vi binaryCode = this->getBinaryCode(code);
     Vi binarySyndroms = this->getSyndroms(checkBinaryMatrix, binaryCode);
+    //int m = std::bit_width(static_cast<unsigned int>(galuaField_.getSizeGaluaField())) - 1;
+    //Vi syndroms = bitsToInts(binarySyndroms, m);
     Polynomial message;
     if(checkSyndroms(binarySyndroms)){
         //std::cout << "ошибки есть\n";
