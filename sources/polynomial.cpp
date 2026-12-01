@@ -1,9 +1,17 @@
 #include "../headers/polynomial.h"
+#include "../headers/galuafield.h"
 
-Polynomial::Polynomial(const Vi &a){
+Polynomial::Polynomial(const Vi &a, bool doTrim){
     poly_ = a;
-    //Polynomial::trim();
+    if(doTrim){
+        Polynomial::trim();
+    }else{
+        if(poly_.empty()) {
+            poly_.push_back(0);
+        }
+    }
 }
+
 
 int Polynomial::getPolyDegree() const{
     Vi poly = poly_;

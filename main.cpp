@@ -100,6 +100,7 @@ int main()
         ofstream out;
         out.open("output.txt");
         if (out.is_open()){
+            out << "Неприводимый полином - " << gf.getIrreducePoly() << '\n';
             Polynomial::formatPrintPoly(out, "Порождающий полином g(x)",codeRS.getGenPoly());
             Polynomial::formatPrintPoly(out, "Полином сообщения m(x)",message);
             Polynomial::formatPrintPoly(out, "Код Рида-Соломона c(x)",codeRS.encodingCode(message));
@@ -114,16 +115,20 @@ int main()
         ofstream out;
         out.open("output.txt");
         if (out.is_open()){
+            out << "Неприводимый полином - " << gf.getIrreducePoly() << '\n';
             Polynomial::formatPrintPoly(out, "Код Рида-Соломона c(x)", code);
             formatPrintMatrix(out, "Бинаризованная проверочная матрица  h`(x)",codeRS.getBinaryCheckMatrix(codeRS.getCheckMatrix()));
             Polynomial binarySyndroms = codeRS.getSyndroms(binaryCheckMatrix, codeRS.getBinaryCode(code));
             Polynomial::formatPrintPoly(out, "Бинарный полином синдромов s`(x)", binarySyndroms);
+            Polynomial syndroms = codeRS.getSyndroms(codeRS.getCheckMatrix(), code);
+            Polynomial::formatPrintPoly(out, "Полином синдромов s(x)", syndroms);
             Polynomial::formatPrintPoly(out, "Порождающий полином g(x)",codeRS.getGenPoly());
-            auto [lambda, omega] = Polynomial::extendedEuclid(gf, Polynomial(binarySyndroms), (n-k)/2);
-            //Polynomial positionsErrors = codeRS.chienSearch(lambda);
-            //Polynomial::formatPrintPoly(out, "Полином позиций ошибок posErr(x)", positionsErrors);
-            //Polynomial magnitudeErrors = codeRS.forney(lambda, omega, positionsErrors);
-            //Polynomial::formatPrintPoly(out, "Полином величин ошибок magErr(x)", magnitudeErrors);
+            auto [lambda, omega] = Polynomial::extendedEuclid(gf, Polynomial(syndroms), (n-k)/2);
+            Polynomial positionsErrors = codeRS.chienSearch(lambda);
+            Polynomial::formatPrintPoly(out, "Полином позиций ошибок posErr(x)", positionsErrors);
+            Polynomial magnitudeErrors = codeRS.forney(lambda, omega, positionsErrors);
+            Polynomial::formatPrintPoly(out, "Полином величин ошибок magErr(x)", magnitudeErrors);
+            Polynomial::formatPrintPoly(out, "Полином исправленого кода c`(x)", codeRS.correctErrors(code, magnitudeErrors, positionsErrors));
             Polynomial::formatPrintPoly(out, "Полином сообщения m(x)", message);
         }
         out.close();

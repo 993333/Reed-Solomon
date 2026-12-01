@@ -129,19 +129,20 @@ Vi bitsToInts(const Vi& bits, int m){
     }
     return vectorInts;
 }
-
-
 Vi CodeReedSolomon::decodeCode(const Vi& code){
     VVi checkMatrix = this->getCheckMatrix();
-    VVi checkBinaryMatrix = this->getBinaryCheckMatrix(checkMatrix);
-    Vi binaryCode = this->getBinaryCode(code);
-    Vi binarySyndroms = this->getSyndroms(checkBinaryMatrix, binaryCode);
+    Vi syndroms = this->getSyndroms(checkMatrix, code);
+
+    //VVi checkBinaryMatrix = this->getBinaryCheckMatrix(checkMatrix);
+    //Vi binaryCode = this->getBinaryCode(code);
+    //Vi binarySyndroms = this->getSyndroms(checkBinaryMatrix, binaryCode);
     //int m = std::bit_width(static_cast<unsigned int>(galuaField_.getSizeGaluaField())) - 1;
     //Vi syndroms = bitsToInts(binarySyndroms, m);
+
     Polynomial message;
-    if(checkSyndroms(binarySyndroms)){
+    if(checkSyndroms(syndroms)){
         //std::cout << "ошибки есть\n";
-        auto [lambda, omega] = Polynomial::extendedEuclid(galuaField_, Polynomial(binarySyndroms), (n_-k_)/2);
+        auto [lambda, omega] = Polynomial::extendedEuclid(galuaField_, Polynomial(syndroms), (n_-k_)/2);
         Polynomial positionsErrors = chienSearch(lambda);
         Polynomial magnitudeErrors = forney(lambda, omega, positionsErrors);
         Polynomial correctCode = correctErrors(code, magnitudeErrors, positionsErrors);
@@ -174,7 +175,7 @@ Polynomial CodeReedSolomon::chienSearch(const Polynomial& lambdaPoly) const{
             positions.push_back(i);
         }
     }
-    return Polynomial(positions);
+    return Polynomial(positions, false);
 }
 
 Polynomial CodeReedSolomon::forney(const Polynomial& lambdaPoly, const Polynomial& omegaPoly, const Polynomial& positionsErrorsPoly) const{
@@ -184,13 +185,10 @@ Polynomial CodeReedSolomon::forney(const Polynomial& lambdaPoly, const Polynomia
     Vi positionsErrors = positionsErrorsPoly.getPoly();
 
     // 1. Вычисляем производную Lambda'(x)
-    // В GF(2) производная четных степеней равна 0, нечетных - просто коэффициент
-    Vi lambda_prime;
+    Vi lambda_prime(lambda.size() - 1, 0); // Производная имеет степень на 1 меньше
     for (int i = 1; i < lambda.size(); ++i) {
         if (i % 2 != 0) {
-            lambda_prime.push_back(lambda[i]);
-        } else {
-            lambda_prime.push_back(0);
+            lambda_prime[i - 1] = lambda[i]; // Коэффициент при x^(i-1)
         }
     }
     // Если derivative получилась короче, чем надо, дополняем нулями
@@ -221,7 +219,7 @@ Polynomial CodeReedSolomon::forney(const Polynomial& lambdaPoly, const Polynomia
 
         magnitudes.push_back(e);
     }
-    return Polynomial(magnitudes);
+    return Polynomial(magnitudes, false);
 }
 
 Polynomial CodeReedSolomon::correctErrors(const Polynomial& codePoly, const Polynomial& magnitudeErrorsPoly, const Polynomial& positionsErrorsPoly) const{
@@ -233,18 +231,18 @@ Polynomial CodeReedSolomon::correctErrors(const Polynomial& codePoly, const Poly
         int magnitudeError = magnitudeErrors[i];
         correctCode[positionError] = galuaField_.addition(correctCode[positionError], magnitudeError);
     }
-    return correctCode;
+    return  Polynomial(correctCode, false);
 }
 
 VVi CodeReedSolomon::calcMastrovito(int alpha){
     int sizeGf = std::bit_width(static_cast<unsigned int>(galuaField_.getSizeGaluaField())) - 1;
     VVi matrixMastrovito(sizeGf, Vi(sizeGf, 0));
-    Vi basePoly = galuaField_.getBasePoly();
+    //Vi basePoly = galuaField_.getBasePoly();
     for(int i = 0; i < sizeGf; ++i){
         for(int j = 0; j < sizeGf; ++j){
-            int result = galuaField_.multiplication(alpha, basePoly[j]);
-            for(int i = 0; i < sizeGf; ++i){
-                matrixMastrovito[i][j] = (result >> (sizeGf - 1 - i)) & 1;
+            int result = galuaField_.multiplication(alpha, 1 << j);
+            for(int k = 0; k < sizeGf; ++k){
+                matrixMastrovito[k][j] = (result >> (sizeGf - 1 - k)) & 1;
             }
         }
     }

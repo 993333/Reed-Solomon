@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <set>
+#include "polynomial.h"
 
 using Vi = std::vector<int>;
 using VVi = std::vector<std::vector<int>>;
@@ -12,13 +13,15 @@ class GaluaField
 private:
     int sizeGaluaField_;
 
+    int m_;
+
     VVi matrixPow_;
 
     VVi matrixAdd_;
 
     VVi matrixMulti_;
 
-    Vi irreducePoly_;
+    int irreducePoly_;
 
     Vi basePoly_;
 
@@ -34,7 +37,7 @@ public:
 
     VVi& getMatrixMulti();
 
-    const Vi& getIrreducePoly() const;
+    const int& getIrreducePoly() const;
 
     const Vi& getBasePoly() const;
 

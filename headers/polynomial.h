@@ -5,8 +5,7 @@
 #include <algorithm>
 #include <string>
 #include <fstream>
-#include "galuafield.h"
-
+class GaluaField;
 
 using Vi = std::vector<int>;
 using VVi = std::vector<Vi>;
@@ -20,7 +19,7 @@ private:
 public:
     Polynomial() = default;
 
-    Polynomial(const Vi& a);
+    Polynomial(const Vi& a, bool doTrim = true);
 
     const Vi& getPoly() const {return poly_;}
 
